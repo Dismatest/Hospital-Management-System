@@ -1,0 +1,69 @@
+import { Button } from "antd"
+import { PlusOutlined, FilterOutlined } from "@ant-design/icons"
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import InpatientConsumablesTable from "../tables/nurse-tables/InpatientConsumablesTable";
+import { getPgOpenPatientConsumablesSlice } from "../../../actions/nurse-actions/getPgOpenPatientConsumablesSlice";
+import ConsumablesFormData from "../forms/nurse-forms/ConsumablesFormData";
+import NurseInnerHeader from "../../../partials/nurse-partials/NurseInnerHeader";
+
+const Consumables = () => {
+
+    const { patientDetails } = useLocation().state;
+   
+    const dispatch = useDispatch();
+
+    const [isConsumableFormVisible, setIsConsumableFormVisible] = useState(false);
+    
+    const {loadingGetPgOpenPatientConsumables, getPgOpenPatientConsumables} = useSelector(state => state.getPgOpenPatientConsumables);
+
+    const consumables = getPgOpenPatientConsumables?.filter(item => item.Admission_No === patientDetails?.Admission_No);
+
+    const handleVitalsButtonVisibility = () => {
+      setIsConsumableFormVisible(!isConsumableFormVisible);
+    }
+
+    useEffect(() => {
+        
+            dispatch(getPgOpenPatientConsumablesSlice());
+        
+    }, [dispatch, getPgOpenPatientConsumables?.length]);
+
+  return (
+    <div>
+      
+      <NurseInnerHeader icon={<FilterOutlined />} title="Order sheets" />
+
+        {
+          !isConsumableFormVisible && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px', paddingBottom: '10px',  marginTop: '20px'}}>
+            <Button type="primary" onClick={handleVitalsButtonVisibility}> 
+            <PlusOutlined />
+            Order Sheets
+            </Button>
+            </div>
+          )
+        }
+
+
+
+          {
+            isConsumableFormVisible && (
+              
+              <ConsumablesFormData setIsConsumableFormVisible={setIsConsumableFormVisible} />
+              
+            )
+          }
+
+          {
+            !isConsumableFormVisible && (
+              <InpatientConsumablesTable loadingGetPgOpenPatientConsumables={loadingGetPgOpenPatientConsumables} consumables={consumables}/>
+            )
+          }
+
+    </div>
+  )
+}
+
+export default Consumables
